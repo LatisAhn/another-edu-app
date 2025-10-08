@@ -20,7 +20,19 @@
     <!-- Recruiting Section -->
     <section class="recruiting-section">
       <h2 class="section-title">모집중</h2>
-      <div class="camp-cards">
+      
+      <!-- Empty State -->
+      <div v-if="camps.length === 0" class="empty-state">
+        <svg viewBox="0 0 100 100" width="120" height="120" class="empty-icon">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#d1d5db" stroke-width="2"/>
+          <path d="M30 50 L50 30 L70 50 M50 35 L50 70" fill="none" stroke="#d1d5db" stroke-width="2"/>
+        </svg>
+        <h3 class="empty-title">등록된 캠프가 없습니다</h3>
+        <p class="empty-description">관리자 페이지에서 새로운 캠프를 등록해주세요.</p>
+        <button class="empty-action-btn" @click="goToAdmin">캠프 등록하러 가기</button>
+      </div>
+      
+      <div v-else class="camp-cards">
         <div 
           v-for="camp in camps" 
           :key="camp.id" 
@@ -30,7 +42,13 @@
           @mouseleave="onCardLeave"
         >
           <div class="card-image">
-            <img v-if="camp.imageUrl" :src="camp.imageUrl" :alt="camp.name" class="camp-image" />
+            <img 
+              v-if="camp.imageUrl && !camp.imageError" 
+              :src="camp.imageUrl" 
+              :alt="camp.name" 
+              class="camp-image"
+              @error="handleImageError(camp)"
+            />
             <svg v-else viewBox="0 0 100 60" width="100" height="60">
               <!-- Mountain 1 -->
               <path d="M10 50 L30 20 L50 50 Z" fill="none" stroke="#ff6b35" stroke-width="2"/>
@@ -153,7 +171,6 @@ export default {
     const savedCamps = localStorage.getItem('camps')
     if (savedCamps) {
       this.camps = JSON.parse(savedCamps)
-      console.log('Loaded camps:', this.camps)
     }
   },
   methods: {
@@ -164,6 +181,11 @@ export default {
       if (camp.link) {
         window.open(camp.link, '_blank')
       }
+    },
+    handleImageError(camp) {
+      // 이미지 로드 실패 시 에러 플래그 설정
+      camp.imageError = true
+      this.$forceUpdate()
     },
     onCardHover(event) {
       event.currentTarget.style.transform = 'translateY(-5px)'
@@ -370,6 +392,51 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 14px;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 80px 40px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.empty-icon {
+  margin-bottom: 24px;
+  opacity: 0.6;
+}
+
+.empty-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 12px;
+}
+
+.empty-description {
+  font-size: 16px;
+  color: #6b7280;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.empty-action-btn {
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.empty-action-btn:hover {
+  background-color: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
 /* Footer */

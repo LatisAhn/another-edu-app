@@ -43,9 +43,15 @@
             :key="camp.id"
             class="camp-item"
             :class="{ active: selectedCamp?.id === camp.id }"
-            @click="selectCamp(camp)"
           >
-            {{ camp.name }}
+            <span class="camp-name" @click="selectCamp(camp)">{{ camp.name }}</span>
+            <button 
+              class="delete-btn" 
+              @click.stop="deleteCamp(camp)"
+              :title="`${camp.name} 삭제`"
+            >
+              ✕
+            </button>
           </div>
         </div>
 
@@ -236,6 +242,22 @@ export default {
     selectCamp(camp) {
       this.selectedCamp = { ...camp }
     },
+    deleteCamp(camp) {
+      if (confirm(`'${camp.name}' 캠프를 정말 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
+        // 캠프 배열에서 제거
+        this.camps = this.camps.filter(c => c.id !== camp.id)
+        
+        // localStorage에 저장
+        localStorage.setItem('camps', JSON.stringify(this.camps))
+        
+        // 현재 선택된 캠프가 삭제된 캠프라면 선택 해제
+        if (this.selectedCamp?.id === camp.id) {
+          this.selectedCamp = this.camps.length > 0 ? { ...this.camps[0] } : null
+        }
+        
+        alert(`'${camp.name}' 캠프가 삭제되었습니다.`)
+      }
+    },
     saveCamp() {
       if (this.selectedCamp) {
         const index = this.camps.findIndex(camp => camp.id === this.selectedCamp.id)
@@ -254,8 +276,6 @@ export default {
           id: this.camps.length + 1
         }
         this.camps.push(newCampData)
-        
-        console.log('Registering new camp:', newCampData)
         
         // localStorage에 저장
         localStorage.setItem('camps', JSON.stringify(this.camps))
@@ -413,10 +433,13 @@ export default {
 }
 
 .camp-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   padding: 15px;
   margin-bottom: 8px;
   border-radius: 8px;
-  cursor: pointer;
   transition: all 0.3s ease;
   background-color: #f9fafb;
   border: 2px solid transparent;
@@ -429,8 +452,44 @@ export default {
 .camp-item.active {
   background-color: #dbeafe;
   border-color: #3b82f6;
+}
+
+.camp-name {
+  flex: 1;
+  cursor: pointer;
+  color: #1f2937;
+}
+
+.camp-item.active .camp-name {
   color: #1e40af;
   font-weight: 600;
+}
+
+.delete-btn {
+  background-color: transparent;
+  color: #ef4444;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.delete-btn:hover {
+  background-color: #fee2e2;
+  color: #dc2626;
+  transform: scale(1.1);
+}
+
+.delete-btn:active {
+  transform: scale(0.95);
 }
 
 .detail-form,
