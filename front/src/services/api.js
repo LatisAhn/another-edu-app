@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// API 기본 설정
-const API_BASE_URL = 'http://localhost:3000/api';
+// API 기본 설정 (환경 변수 사용)
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 // axios 인스턴스 생성
 const api = axios.create({

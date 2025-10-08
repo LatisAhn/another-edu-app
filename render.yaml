@@ -1,0 +1,48 @@
+services:
+  # 백엔드 Web Service
+  - type: web
+    name: another-edu-backend
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 5432
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+  # 프론트엔드 Static Site
+  - type: web
+    name: another-edu-frontend
+    runtime: static
+    region: singapore
+    plan: free
+    rootDir: front
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+
+databases:
+  # PostgreSQL Database
+  - name: another-edu-db
+    databaseName: another_edu
+    user: another_edu_user
+    region: singapore
+    plan: free
