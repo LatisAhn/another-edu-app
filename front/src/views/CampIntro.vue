@@ -57,27 +57,27 @@
           <h3 class="camp-title">{{ camp.name }}</h3>
           <div class="camp-details">
             <div class="detail-item">
-              <span class="label">지역:</span>
+              <span class="label">지역</span>
               <span class="value">{{ camp.location }}</span>
             </div>
             <div class="detail-item">
-              <span class="label">대상:</span>
+              <span class="label">대상</span>
               <span class="value">{{ camp.target }}</span>
             </div>
             <div class="detail-item">
-              <span class="label">기간:</span>
+              <span class="label">기간</span>
               <span class="value">{{ camp.period }}</span>
             </div>
             <div class="detail-item">
-              <span class="label">숙박:</span>
+              <span class="label">숙박</span>
               <span class="value">{{ camp.accommodation }}</span>
             </div>
             <div class="detail-item">
-              <span class="label">가격:</span>
+              <span class="label">가격</span>
               <span class="value">{{ camp.price }}</span>
             </div>
             <div class="detail-item">
-              <span class="label">컨설턴트:</span>
+              <span class="label">컨설턴트</span>
               <span class="value">{{ camp.consultant }}</span>
             </div>
           </div>
