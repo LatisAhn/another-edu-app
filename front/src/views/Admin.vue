@@ -93,7 +93,17 @@
             </div>
             <div class="form-group">
               <label>이미지</label>
-              <input v-model="selectedCamp.imageUrl" type="text" placeholder="/images/camps/example.png" />
+              <div class="image-input-group">
+                <input v-model="selectedCamp.imageUrl" type="text" placeholder="/images/camps/example.png" />
+                <label class="file-select-btn" for="detail-file-input">파일 선택</label>
+                <input 
+                  id="detail-file-input" 
+                  type="file" 
+                  accept="image/*" 
+                  style="display: none;"
+                  @change="handleDetailImageSelect"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -142,7 +152,17 @@
         </div>
         <div class="form-group">
           <label>이미지</label>
-          <input v-model="newCamp.imageUrl" type="text" placeholder="/images/camps/example.png" />
+          <div class="image-input-group">
+            <input v-model="newCamp.imageUrl" type="text" placeholder="/images/camps/example.png" />
+            <label class="file-select-btn" for="new-file-input">파일 선택</label>
+            <input 
+              id="new-file-input" 
+              type="file" 
+              accept="image/*" 
+              style="display: none;"
+              @change="handleNewImageSelect"
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -151,6 +171,7 @@
 
 <script>
 import campService from '../services/campService.js'
+import uploadService from '../services/uploadService.js'
 
 export default {
   name: 'Admin',
@@ -211,6 +232,42 @@ export default {
     },
     selectCamp(camp) {
       this.selectedCamp = { ...camp }
+    },
+    async handleDetailImageSelect(event) {
+      const file = event.target.files[0]
+      if (file) {
+        try {
+          // 파일 업로드
+          const response = await uploadService.uploadImage(file)
+          
+          if (response.success) {
+            // 업로드된 이미지 경로 설정
+            this.selectedCamp.imageUrl = response.data.imagePath
+            alert(`✅ 이미지가 업로드되었습니다!\n파일명: ${response.data.fileName}`)
+          }
+        } catch (error) {
+          alert('❌ 이미지 업로드에 실패했습니다.')
+          console.error('이미지 업로드 실패:', error)
+        }
+      }
+    },
+    async handleNewImageSelect(event) {
+      const file = event.target.files[0]
+      if (file) {
+        try {
+          // 파일 업로드
+          const response = await uploadService.uploadImage(file)
+          
+          if (response.success) {
+            // 업로드된 이미지 경로 설정
+            this.newCamp.imageUrl = response.data.imagePath
+            alert(`✅ 이미지가 업로드되었습니다!\n파일명: ${response.data.fileName}`)
+          }
+        } catch (error) {
+          alert('❌ 이미지 업로드에 실패했습니다.')
+          console.error('이미지 업로드 실패:', error)
+        }
+      }
     },
     async deleteCamp(camp) {
       if (confirm(`'${camp.name}' 캠프를 정말 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
@@ -519,6 +576,38 @@ export default {
   outline: none;
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Image Input Group */
+.image-input-group {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.image-input-group input[type="text"] {
+  flex: 1;
+}
+
+.file-select-btn {
+  background-color: #6b7280;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.file-select-btn:hover {
+  background-color: #4b5563;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
 }
 
 .form-group textarea {

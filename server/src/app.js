@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import campRoutes from './routes/campRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 import errorHandler from './middleware/errorHandler.js';
 
 // 환경 변수 로드
@@ -20,6 +21,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // API 라우트
 app.use('/api/camps', campRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // 기본 라우트
 app.get('/', (req, res) => {
