@@ -32,6 +32,11 @@ lerna-debug.log*
 .env.local
 .env.*.local
 
+# Keep environment templates
+!.env.example
+!.env.production
+!.env.development
+
 # OS files
 .DS_Store
 Thumbs.db
