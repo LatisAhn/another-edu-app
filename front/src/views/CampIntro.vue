@@ -9,11 +9,7 @@
     <!-- Main Banner -->
     <section class="banner">
       <div class="banner-image">
-        <img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1920&q=80" alt="영어 캠프" />
-        <div class="banner-overlay">
-          <h1 class="banner-title">글로벌 영어 캠프</h1>
-          <p class="banner-subtitle">세계로 나아가는 첫걸음, 어나더에듀와 함께</p>
-        </div>
+        <img src="/images/banners/main01.png" alt="영어 캠프" />
       </div>
     </section>
 
@@ -254,16 +250,16 @@ export default {
 
 .banner-image {
   position: relative;
-  width: 100%;
-  height: 400px;
+  max-width: 689px;
+  margin: 0 auto;
   overflow: hidden;
+  background-color: #ffffff;
 }
 
 .banner-image img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  height: auto;
+  display: block;
 }
 
 .banner-overlay {
@@ -538,7 +534,8 @@ export default {
   }
   
   .banner-image {
-    height: 250px;
+    max-width: 100%;
+    padding: 0 20px;
   }
   
   .banner-title {
