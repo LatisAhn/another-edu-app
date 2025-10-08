@@ -15,6 +15,10 @@ const pool = new Pool({
   max: 20, // 최대 연결 수
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
+  // Render.com PostgreSQL은 SSL 필수
+  ssl: process.env.NODE_ENV === 'production' || process.env.DB_HOST?.includes('render.com')
+    ? { rejectUnauthorized: false }
+    : false
 });
 
 // 연결 테스트
