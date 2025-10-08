@@ -150,50 +150,15 @@
 </template>
 
 <script>
+import campService from '../services/campService.js'
+
 export default {
   name: 'Admin',
   data() {
     return {
       bannerSlots: [1, 2, 3, 4],
       selectedCamp: null,
-      camps: [
-        {
-          id: 1,
-          name: 'TAS 국제학교',
-          location: '베트남 호치민',
-          target: '유치부, 초등부, 중고등부',
-          period: '26/01/04 ~ 26/02/07',
-          accommodation: '레지던스 호텔 (5성)',
-          price: '$3,600',
-          consultant: '고원장',
-          link: 'https://blog.naver.com/another202',
-          imageUrl: '/images/camps/hochiminh.png'
-        },
-        {
-          id: 2,
-          name: '이프렌즈 어학원',
-          location: '필리핀 세브',
-          target: '주니어',
-          period: '26/01/04 ~ 26/01/31',
-          accommodation: '알리시아 바닐라드 호텔 캠퍼스',
-          price: '468만원',
-          consultant: '고원장',
-          link: 'https://blog.naver.com/another202/223954228268',
-          imageUrl: '/images/camps/efriends.png'
-        },
-        {
-          id: 3,
-          name: '나트랑 영어캠프',
-          location: '베트남 나트랑',
-          target: '유치부, 초등부, 중등부',
-          period: '25/09/28 ~ 25/10/11',
-          accommodation: '멜리아 빈펄 엠파이어 호텔 (5성)',
-          price: '$2,700',
-          consultant: '고원장',
-          link: 'https://blog.naver.com/another202/223900892213',
-          imageUrl: '/images/camps/nhatrang.png'
-        }
-      ],
+      camps: [],
       newCamp: {
         name: '',
         location: '',
@@ -204,35 +169,40 @@ export default {
         consultant: '',
         link: '',
         imageUrl: ''
-      }
+      },
+      loading: false,
+      error: null
     }
   },
-  mounted() {
-    // localStorage에서 캠프 데이터 불러오기
-    const savedCamps = localStorage.getItem('camps')
-    if (savedCamps) {
-      const loadedCamps = JSON.parse(savedCamps)
-      // 기존 데이터에 imageUrl이 없으면 기본 데이터의 imageUrl을 추가
-      this.camps = loadedCamps.map((loadedCamp, index) => {
-        const defaultCamp = this.camps[index]
-        return {
-          ...loadedCamp,
-          imageUrl: loadedCamp.imageUrl || (defaultCamp ? defaultCamp.imageUrl : '')
-        }
-      })
-      // 업데이트된 데이터를 다시 저장
-      localStorage.setItem('camps', JSON.stringify(this.camps))
-    } else {
-      // localStorage에 데이터가 없으면 기본 데이터를 저장
-      localStorage.setItem('camps', JSON.stringify(this.camps))
-    }
-    
-    // 첫 번째 캠프를 기본 선택
-    if (this.camps.length > 0) {
-      this.selectedCamp = { ...this.camps[0] }
-    }
+  async mounted() {
+    await this.loadCamps()
   },
   methods: {
+    async loadCamps() {
+      try {
+        this.loading = true
+        this.error = null
+        const response = await campService.getAllCamps({ status: 'active' })
+        
+        if (response.success) {
+          // API 응답의 image_url을 imageUrl로 변환
+          this.camps = response.data.map(camp => ({
+            ...camp,
+            imageUrl: camp.image_url
+          }))
+          
+          // 첫 번째 캠프를 기본 선택
+          if (this.camps.length > 0) {
+            this.selectedCamp = { ...this.camps[0] }
+          }
+        }
+      } catch (error) {
+        this.error = '캠프 정보를 불러오는데 실패했습니다.'
+        console.error('캠프 로드 실패:', error)
+      } finally {
+        this.loading = false
+      }
+    },
     goBack() {
       this.$router.push('/')
     },
@@ -242,61 +212,82 @@ export default {
     selectCamp(camp) {
       this.selectedCamp = { ...camp }
     },
-    deleteCamp(camp) {
+    async deleteCamp(camp) {
       if (confirm(`'${camp.name}' 캠프를 정말 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
-        // 캠프 배열에서 제거
-        this.camps = this.camps.filter(c => c.id !== camp.id)
-        
-        // localStorage에 저장
-        localStorage.setItem('camps', JSON.stringify(this.camps))
-        
-        // 현재 선택된 캠프가 삭제된 캠프라면 선택 해제
-        if (this.selectedCamp?.id === camp.id) {
-          this.selectedCamp = this.camps.length > 0 ? { ...this.camps[0] } : null
+        try {
+          const response = await campService.deleteCamp(camp.id)
+          
+          if (response.success) {
+            alert(`'${camp.name}' 캠프가 삭제되었습니다.`)
+            
+            // 목록 새로고침
+            await this.loadCamps()
+          }
+        } catch (error) {
+          alert('캠프 삭제에 실패했습니다.')
+          console.error('캠프 삭제 실패:', error)
         }
-        
-        alert(`'${camp.name}' 캠프가 삭제되었습니다.`)
       }
     },
-    saveCamp() {
+    async saveCamp() {
       if (this.selectedCamp) {
-        const index = this.camps.findIndex(camp => camp.id === this.selectedCamp.id)
-        if (index !== -1) {
-          this.camps[index] = { ...this.selectedCamp }
-          // localStorage에 저장
-          localStorage.setItem('camps', JSON.stringify(this.camps))
-          alert('캠프 정보가 저장되었습니다.')
+        try {
+          // imageUrl을 image_url로 변환
+          const campData = {
+            name: this.selectedCamp.name,
+            location: this.selectedCamp.location,
+            target: this.selectedCamp.target,
+            period: this.selectedCamp.period,
+            accommodation: this.selectedCamp.accommodation,
+            price: this.selectedCamp.price,
+            consultant: this.selectedCamp.consultant,
+            link: this.selectedCamp.link,
+            imageUrl: this.selectedCamp.imageUrl,
+            status: this.selectedCamp.status || 'active'
+          }
+          
+          const response = await campService.updateCamp(this.selectedCamp.id, campData)
+          
+          if (response.success) {
+            alert('캠프 정보가 저장되었습니다.')
+            
+            // 목록 새로고침
+            await this.loadCamps()
+          }
+        } catch (error) {
+          alert('캠프 정보 저장에 실패했습니다.')
+          console.error('캠프 저장 실패:', error)
         }
       }
     },
-    registerNewCamp() {
+    async registerNewCamp() {
       if (this.newCamp.name && this.newCamp.target) {
-        const newCampData = {
-          ...this.newCamp,
-          id: this.camps.length + 1
+        try {
+          const response = await campService.createCamp(this.newCamp)
+          
+          if (response.success) {
+            // 폼 초기화
+            this.newCamp = {
+              name: '',
+              location: '',
+              target: '',
+              period: '',
+              accommodation: '',
+              price: '',
+              consultant: '',
+              link: '',
+              imageUrl: ''
+            }
+            
+            alert('새 캠프가 등록되었습니다. 캠프 안내 페이지로 이동합니다.')
+            
+            // 캠프 안내 페이지로 이동
+            this.$router.push('/')
+          }
+        } catch (error) {
+          alert('캠프 등록에 실패했습니다.')
+          console.error('캠프 등록 실패:', error)
         }
-        this.camps.push(newCampData)
-        
-        // localStorage에 저장
-        localStorage.setItem('camps', JSON.stringify(this.camps))
-        
-        // 폼 초기화
-        this.newCamp = {
-          name: '',
-          location: '',
-          target: '',
-          period: '',
-          accommodation: '',
-          price: '',
-          consultant: '',
-          link: '',
-          imageUrl: ''
-        }
-        
-        alert('새 캠프가 등록되었습니다. 캠프 안내 페이지로 이동합니다.')
-        
-        // 캠프 안내 페이지로 이동
-        this.$router.push('/')
       } else {
         alert('캠프명과 대상을 입력해주세요.')
       }

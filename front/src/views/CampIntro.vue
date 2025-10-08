@@ -118,58 +118,47 @@
 </template>
 
 <script>
+import campService from '../services/campService.js'
+
 export default {
   name: 'CampIntro',
   data() {
     return {
-      camps: [
-        {
-          id: 1,
-          name: 'TAS 국제학교',
-          location: '베트남 호치민',
-          target: '유치부, 초등부, 중고등부',
-          period: '26/01/04 ~ 26/02/07 (5주)',
-          accommodation: '레지던스 호텔 (5성)',
-          price: '$3,600 (2주 - 보호자1 + 자녀1)',
-          consultant: '고원장',
-          link: 'https://blog.naver.com/another202',
-          imageUrl: '/images/camps/hochiminh.png'
-        },
-        {
-          id: 2,
-          name: '이프렌즈 어학원',
-          location: '필리핀 세브',
-          target: '주니어',
-          period: '26/01/04 ~ 26/01/31 (4주)',
-          accommodation: '알리시아 바닐라드 호텔 캠퍼스',
-          price: '468만원 (4주 보호자1 + 자녀1)',
-          consultant: '고원장',
-          link: 'https://blog.naver.com/another202/223954228268',
-          imageUrl: '/images/camps/efriends.png'
-        },
-        {
-          id: 3,
-          name: '나트랑 영어캠프',
-          location: '베트남 나트랑',
-          target: '유치부, 초등부, 중등부',
-          period: '25/09/28 ~ 25/10/11 (2주)',
-          accommodation: '멜리아 빈펄 엠파이어 호텔 (5성)',
-          price: '$2,700 (2주기준 보호자1 + 자녀1)',
-          consultant: '고원장',
-          link: 'https://blog.naver.com/another202/223900892213',
-          imageUrl: '/images/camps/nhatrang.png'
-        }
-      ]
+      camps: [],
+      loading: false,
+      error: null
     }
   },
-  mounted() {
-    // localStorage에서 캠프 데이터 불러오기
-    const savedCamps = localStorage.getItem('camps')
-    if (savedCamps) {
-      this.camps = JSON.parse(savedCamps)
-    }
+  async mounted() {
+    await this.loadCamps()
   },
   methods: {
+    async loadCamps() {
+      try {
+        this.loading = true
+        this.error = null
+        const response = await campService.getAllCamps({ status: 'active' })
+        
+        if (response.success) {
+          // API 응답의 image_url을 imageUrl로 변환
+          this.camps = response.data.map(camp => ({
+            ...camp,
+            imageUrl: camp.image_url
+          }))
+        }
+      } catch (error) {
+        this.error = '캠프 정보를 불러오는데 실패했습니다.'
+        console.error('캠프 로드 실패:', error)
+        
+        // API 실패 시 localStorage 폴백 (선택적)
+        const savedCamps = localStorage.getItem('camps')
+        if (savedCamps) {
+          this.camps = JSON.parse(savedCamps)
+        }
+      } finally {
+        this.loading = false
+      }
+    },
     goToAdmin() {
       this.$router.push('/admin')
     },
