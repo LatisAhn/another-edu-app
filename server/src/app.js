@@ -11,8 +11,26 @@ dotenv.config();
 const app = express();
 
 // 미들웨어 설정
+// 허용할 오리진 목록
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://another-edu-app-frontend.onrender.com',
+  process.env.FRONTEND_URL
+].filter(Boolean); // undefined 제거
+
 app.use(cors({
-  origin: 'https://another-edu-app-frontend.onrender.com',
+  origin: function (origin, callback) {
+    // origin이 없는 경우 (같은 서버 요청 등) 허용
+    if (!origin) return callback(null, true);
+    
+    // 허용된 오리진 목록에 있거나, 개발 환경인 경우 허용
+    if (allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV === 'development') {
+      callback(null, true);
+    } else {
+      console.log('❌ CORS 차단:', origin);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 
