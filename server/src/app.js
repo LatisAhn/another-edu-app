@@ -12,7 +12,7 @@ const app = express();
 
 // 미들웨어 설정
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: 'https://another-edu-app-frontend.onrender.com',
   credentials: true
 }));
 
